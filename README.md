@@ -21,3 +21,7 @@ The website is a front-end demo. It does not contact a kitchen, place orders or 
 - **style.css** provides a two-column desktop layout, a single-column mobile view and a print stylesheet. Quantities range from zero to 20 per item.
 
 Use Node.js 22+ and run `node --test` for the menu logic. GitHub Actions also runs the Playwright smoke check in Chromium. To reproduce it locally, run the server above, install `npm install --no-save playwright@1.56.1`, then run `npx playwright install chromium` and `node smoke.mjs`.
+
+## Community and license
+
+[How to contribute](CONTRIBUTING.md) · [Report a security concern](SECURITY.md) · [MIT license](LICENSE)
