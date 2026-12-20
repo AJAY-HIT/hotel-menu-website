@@ -1,0 +1,33 @@
+import {chromium} from 'playwright';
+import {strict as assert} from 'node:assert';
+const browser=await chromium.launch();
+try {
+  const page=await browser.newPage({viewport:{width:360,height:800}});
+  page.setDefaultTimeout(6000);
+  const errors=[];
+  page.on('pageerror',err=>errors.push(err.message));
+  await page.goto('http://127.0.0.1:8181/');
+  await page.locator('.dish').first().waitFor();
+  assert.equal(await page.locator('.dish').count(),15);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await page.fill('#search','masala');
+  await page.getByRole('button',{name:'Add Masala dosa'}).click();
+  await page.locator('#items').getByRole('button',{name:'Add Masala dosa'}).click();
+  await page.reload();
+  assert.equal(await page.innerText('#total'),'₹290');
+  await page.fill('#search','chicken');
+  await page.check('#veg');
+  assert.equal(await page.locator('.dish').count(),0);
+  await page.click('#jump');
+  await page.locator('#tray').getByRole('button',{name:'Remove one Masala dosa'}).click();
+  assert.equal(await page.innerText('#total'),'₹145');
+  await page.emulateMedia({media:'print'});
+  assert.ok(await page.isVisible('#total'));
+  assert.ok(!await page.isVisible('.menu'));
+  assert.ok(!await page.isVisible('#print'));
+  await page.emulateMedia({media:'screen'});
+  await page.setViewportSize({width:1280,height:860});
+  await page.fill('#search','');
+  assert.ok(await page.isVisible('#tray'));
+  assert.deepEqual(errors,[]);
+} finally { await browser.close(); }
